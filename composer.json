@@ -5,11 +5,11 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require": {
-        "php": ">=8.3",
-        "symfony/dependency-injection": "^6.0|^7.0",
-        "symfony/framework-bundle": "^6.0|^7.0",
+        "php": ">=8.4",
+        "symfony/dependency-injection": "^8.0",
+        "symfony/framework-bundle": "^8.0",
         "symfony/orm-pack": "^2.4",
-        "controlbit/doctrine-utils": "dev-master"
+        "controlbit/doctrine-utils": "dev-rc-0.1-symfony-8"
     },
     "require-dev": {
         "infection/infection": "*",
@@ -19,8 +19,8 @@
         "rregeer/phpunit-coverage-check": "*",
         "phpunit/phpunit": "^10.0",
         "dama/doctrine-test-bundle": "*",
-        "doctrine/doctrine-fixtures-bundle":"^2.0|^3.0",
-        "symfony/validator": "^6.4|^7.0"
+        "doctrine/doctrine-fixtures-bundle":"*",
+        "symfony/validator": "*"
     },
     "autoload": {
         "psr-4": {

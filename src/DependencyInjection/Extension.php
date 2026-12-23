@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace ControlBit\ResetCode\DependencyInjection;
 
+use ControlBit\DoctrineUtils\Types\EntityType;
 use ControlBit\ResetCode\Doctrine\Schema;
 use ControlBit\ResetCode\Service\ResetCodeManager;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -10,7 +11,7 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension as SymfonyExtension;
-use Symfony\Component\DependencyInjection\Loader\XmlFileLoader;
+use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -53,16 +54,16 @@ final class Extension extends SymfonyExtension
 
         $this->registerServices($config['tables'], $container);
 
-        $loader = new XmlFileLoader(
+        $loader = new YamlFileLoader(
             $container,
             new FileLocator(__DIR__.'/../Resources/Config')
         );
 
-        $loader->load('commands.xml');
+        $loader->load('command.yaml');
     }
 
     /**
-     * @param  TablesConfig             $tablesConfig
+     * @param  TablesConfig  $tablesConfig
      */
     private function registerServices(array $tablesConfig, ContainerBuilder $container): void
     {
@@ -75,6 +76,10 @@ final class Extension extends SymfonyExtension
             $timeoutToClearOldestMs = (int)$tableConfig['timeout_to_clear_oldest_ms'];
             $allowSubjectDuplicates = (bool)$tableConfig['allow_subject_duplicates'];
             $connectionName         = $tableConfig['connection_name'];
+            $entityTypeReference    = new Reference(
+                'controlbit.doctrine_utilities.type.'.EntityType::NAME.'.'.$tableConfig['connection_name']
+            );
+
 
             $connectionReference = new Reference(
                 \sprintf('doctrine.dbal.%s_connection', $tableConfig['connection_name'])
@@ -83,6 +88,7 @@ final class Extension extends SymfonyExtension
             $this->registerSchemaEvents($container, $connectionName, $codeSize, $tableName);
             $this->registerResetCodeManagers(
                 $container,
+                $entityTypeReference,
                 $connectionReference,
                 $codeSize,
                 $ttl,
@@ -112,6 +118,7 @@ final class Extension extends SymfonyExtension
 
     private function registerResetCodeManagers(
         ContainerBuilder $container,
+        Reference        $entityTypeReference,
         Reference        $connectionReference,
         int              $codeSize,
         int              $ttl,
@@ -123,6 +130,7 @@ final class Extension extends SymfonyExtension
     ): void {
         $definition = new Definition(ResetCodeManager::class, [
             $connectionReference,
+            $entityTypeReference,
             $tableName,
             $codeSize,
             $ttl,

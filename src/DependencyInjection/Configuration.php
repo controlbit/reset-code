@@ -12,9 +12,6 @@ class Configuration implements ConfigurationInterface
     {
         $treeBuilder = new TreeBuilder('reset_code');
 
-        /**
-         * @phpstan-ignore-next-line
-         */
         $treeBuilder
             ->getRootNode()
                 ->children()

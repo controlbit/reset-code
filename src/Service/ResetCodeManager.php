@@ -13,6 +13,7 @@ final readonly class ResetCodeManager
 {
     public function __construct(
         private Connection $connection,
+        private EntityType $entityType,
         private string     $tableName,
         private int        $length,
         private int        $ttl,
@@ -67,8 +68,7 @@ final readonly class ResetCodeManager
         }
 
         /* @phpstan-ignore-next-line */
-        return Type::getType(EntityType::NAME)
-                   ->convertToPHPValue($subject, $this->connection->getDatabasePlatform())
+        return $this->entityType->convertToPHPValue($subject, $this->connection->getDatabasePlatform())
         ;
     }
 
@@ -147,7 +147,7 @@ final readonly class ResetCodeManager
 
     private function generateResetCode(int $length): string
     {
-        $memorableDigits = \array_map(static fn($digit) => \random_int(0, 9), \range(0, \ceil($length / 2)));
+        $memorableDigits = \array_map(static fn() => \random_int(0, 9), \range(0, \ceil($length / 2)));
         $code            = '';
         for ($i = 0; $i < $length; $i++) {
             $code .= $memorableDigits[\array_rand($memorableDigits)];
