@@ -1,4 +1,4 @@
-FROM php:8.5.14-cli-trixie AS base
+FROM php:8.4.29-cli-trixie AS base
 
 # SYS: Install required packages
 RUN apt-get update
